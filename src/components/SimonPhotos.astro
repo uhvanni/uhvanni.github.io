@@ -1,0 +1,167 @@
+---
+// src/components/SimonPhotos.astro
+import { Image } from 'astro:assets'
+import bed from '../assets/simon/bed.webp'
+import catTree from '../assets/simon/cat-tree.webp'
+import desk from '../assets/simon/desk.webp'
+import headPat from '../assets/simon/head-pat.webp'
+import sleepy from '../assets/simon/sleepy.webp'
+import tongue from '../assets/simon/tongue.webp'
+
+// top: how far down to crop the square, so the face stays in it
+const photos = [
+  { photo: catTree, top: '15%', alt: 'Simon, a siamese cat with blue eyes, lounging on a cat tree' },
+  { photo: tongue, top: '80%', alt: 'Simon upside down with tongue out' },
+  { photo: desk, top: '0%', alt: 'Simon sitting on a desk and looking away' },
+  { photo: headPat, top: '30%', alt: 'Simon squinting while getting a head pat' },
+  { photo: bed, top: '40%', alt: 'Simon lying on a blanket next to a cat pillow' },
+  { photo: sleepy, top: '45%', alt: 'Simon looking sleepy on a blanket' },
+];
+---
+<div class="photos">
+  {photos.map(({ photo, top, alt }) => (
+    <a href={photo.src}>
+      <Image src={photo} alt={alt} width={400} style={`object-position: 0 ${top}`} />
+    </a>
+  ))}
+</div>
+
+<dialog id="viewer" aria-label="photo of Simon">
+  <img alt="" />
+  <button type="button">close</button>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+  const big = viewer.querySelector('img')!;
+  let thumb: HTMLImageElement;
+  let progress = 0; // 0 is on the thumbnail, 1 is in the middle
+  let direction = 1;
+  let duration = 0;
+  let last = 0;
+  let frame = 0;
+
+  // aims at the thumbnail's current place every frame, so scrolling can't throw it off
+  function draw() {
+    const away = 1 - progress * progress * (3 - 2 * progress);
+    const from = thumb.getBoundingClientRect();
+    const scale = from.width / big.offsetWidth;
+    // the thumbnail is a square crop of the photo
+    const hidden = big.offsetHeight - big.offsetWidth;
+    const top = hidden * parseFloat(getComputedStyle(thumb).objectPosition.split(' ')[1]) / 100;
+    // measured between centers, so it spins around its middle
+    const x = from.left + from.width / 2 - (big.offsetLeft + big.offsetWidth / 2);
+    const y = from.top + from.height / 2 - (big.offsetTop + big.offsetHeight / 2) - (top - hidden / 2) * scale;
+
+    big.style.transform = `translate(${x * away}px, ${y * away}px) rotate(${-2 * away}turn) scale(${1 + (scale - 1) * away})`;
+    big.style.clipPath = `inset(${top * away}px 0 ${(hidden - top) * away}px)`;
+    viewer.style.backgroundColor = `rgb(255 255 255 / ${0.85 * (1 - away)})`;
+  }
+
+  function step(now: number) {
+    const change = duration ? (now - last) / duration : 1;
+    last = now;
+    progress = Math.min(1, Math.max(0, progress + direction * change));
+    draw();
+    if (direction < 0 && progress === 0) {
+      thumb.style.visibility = '';
+      viewer.close();
+    } else if (direction < 0 || progress < 1) {
+      frame = requestAnimationFrame(step);
+    }
+  }
+
+  function fly(towards: 1 | -1) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    direction = towards;
+    duration = still ? 0 : towards > 0 ? 1000 : 650;
+    last = performance.now();
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(step);
+  }
+
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.photos a')) {
+    link.addEventListener('click', (event) => {
+      // ctrl/shift click still opens a tab
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      thumb = link.querySelector('img')!;
+
+      // the small photo is already loaded, so show it until the full one is ready
+      big.src = thumb.currentSrc;
+      big.alt = thumb.alt;
+      const full = new Image();
+      full.src = link.href;
+      full.decode().then(() => { if (thumb.parentElement === link) big.src = full.src; }, () => {});
+
+      viewer.showModal();
+      thumb.style.visibility = 'hidden';
+      progress = 0;
+      draw();
+      fly(1);
+    });
+  }
+
+  function close() {
+    if (direction > 0) fly(-1);
+  }
+  viewer.addEventListener('click', close);
+  viewer.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
+  // browsers can force it closed on a second escape
+  viewer.addEventListener('close', () => {
+    cancelAnimationFrame(frame);
+    thumb.style.visibility = '';
+  });
+</script>
+
+<style>
+  .photos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+  }
+  .photos img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 2px solid var(--mid);
+    background: var(--light);
+  }
+  a:hover img { border-color: #000; }
+
+  dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: hidden; /* no scrollbars when the corners swing out */
+  }
+  dialog[open] { display: grid; place-items: center; }
+  dialog::backdrop { background: none; }
+  dialog img {
+    width: min(90vw, 67.5vh);
+    height: auto;
+    aspect-ratio: 3 / 4;
+    border: 4px solid var(--mid);
+    background: var(--light);
+  }
+  dialog button {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    padding: 0.4rem 0.75rem;
+    border: 2px solid var(--mid);
+    background: var(--deep);
+    color: #fff;
+    font: bold 14px var(--comic);
+  }
+</style>

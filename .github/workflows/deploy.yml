@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # refreshes the roblox avatar, icons and stats
+  schedule:
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:

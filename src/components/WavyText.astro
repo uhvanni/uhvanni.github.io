@@ -3,36 +3,45 @@
 interface Props {
   text: string;
   delay?: number;
+  wiggle?: boolean;
 }
-const { text, delay = 0.08 } = Astro.props;
-const letters = [...text];
+const { text, delay = 0.08, wiggle = false } = Astro.props;
+let i = 0;
 ---
-<span class="wavy">
-  {letters.map((char, i) => (
-    <span style={`animation-delay: ${i * delay}s`}>
-      {char === ' ' ? '\u00A0' : char}
-    </span>
-  ))}
+<span class:list={['wavy', { wiggle }]}>
+  <span class="sr-only">{text}</span>
+  <span aria-hidden="true">
+    {text.split(' ').map((word) => (
+      <Fragment><span class="word">{[...word].map((char) => (
+        <span class="char" style={`animation-delay: ${i++ * delay}s`}>{char}</span>
+      ))}</span>{' '}</Fragment>
+    ))}
+  </span>
 </span>
 
 <style>
-  .wavy > span {
-    padding-top: 2rem;
+  .word {
     display: inline-block;
-    color: #ff0000;
-    animation: bounce 1.2s ease-in-out infinite, rainbow 3s linear infinite;
+    white-space: nowrap;
+  }
+  .char {
+    display: inline-block;
+    color: #fff;
+    text-shadow: 2px 2px 0 var(--deep);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .wiggle .char { animation-name: wiggle; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .char, .wiggle .char { animation: none; }
   }
   @keyframes bounce {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-6px); }
   }
-  @keyframes rainbow {
-    0% { color: #ff0000; }
-    17% { color: #ff9900; }
-    33% { color: #ffff00; }
-    50% { color: #00cc00; }
-    67% { color: #0066ff; }
-    83% { color: #9900ff };
-    100% { color: #ff0000; }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
   }
 </style>

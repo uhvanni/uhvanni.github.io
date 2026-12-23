@@ -2,74 +2,312 @@
 // src/pages/index.astro
 import '../styles/global.css'
 
+import { execFileSync } from 'node:child_process'
+import { Font, Image } from 'astro:assets'
+import CatClock from '../components/CatClock.astro'
+import DialUp from '../components/DialUp.astro'
+import FakeButtons from '../components/FakeButtons.astro'
+import SimonPhotos from '../components/SimonPhotos.astro'
 import WavyText from '../components/WavyText.astro'
-import WiggleText from '../components/WiggleText.astro'
+import { getGameIcons, getProfile } from '../lib/roblox'
+
+const gif = (id: string) => `https://blob.gifcities.org/gifcities/${id}.gif`;
+// date of the last commit, because the site also rebuilds itself on a schedule
+const lastCommit = execFileSync('git', ['log', '-1', '--format=%cs'], { encoding: 'utf8' }).trim();
+const lastUpdated = new Date(lastCommit).toLocaleDateString('en-US', { timeZone: 'UTC' });
+
+const description = 'info about vanni!';
+
+const projects = [
+  {
+    name: 'fisch',
+    about: 'fishing adventure rpg game thing',
+    url: 'https://www.roblox.com/games/16732694052/',
+    universeId: 5750914919,
+    role: "I didn't make it, I'm a programmer and designer for it",
+    date: '02/2025',
+  },
+  {
+    name: 'blox blast',
+    about: 'block puzzle game',
+    url: 'https://www.roblox.com/games/89958765972924/',
+    universeId: 10777076861,
+    date: '11/2026',
+  },
+  {
+    name: 'a few minutes with hubert',
+    about: 'night shift at a kitty daycare (FNAF-like)',
+    url: 'https://www.roblox.com/games/119606218608033/',
+    universeId: 7474803483,
+    date: '04/2025',
+    stopped: true,
+  },
+  {
+    name: 'staying together',
+    about: '2 player puzzle obby',
+    url: 'https://www.roblox.com/games/12146876781/',
+    universeId: 4284154276,
+    date: '01/2023',
+    stopped: true,
+  },
+  { name: 'secret project', about: 'another project' },
+];
+
+const [roblox, icons] = await Promise.all([
+  getProfile(),
+  getGameIcons(projects.flatMap((p) => p.universeId ?? [])),
+]);
 ---
 
+<!doctype html>
 <html lang="en">
-  <script>
-    const door = document.getElementById('door') as HTMLButtonElement;
-    const doorTooltip = document.getElementById('doorTooltip') as HTMLBaseElement;
-
-    door.addEventListener('mouseenter', () => {
-      doorTooltip.classList.add('visible')
-    })
-    door.addEventListener('mouseleave', () => {
-      doorTooltip.classList.remove('visible')
-    })
-  </script>
-
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="favicon.png" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="generator" content={Astro.generator} />
     <title>ne.ko</title>
+    <meta name="description" content={description} />
+    <!-- the card shown when the link is sent on discord and other apps -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content="ne.ko" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL('/embed.png', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="black cat walking on purple flowers" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#a566f0" />
+    <Font cssVariable="--font-comic-relief" />
   </head>
 
-  <main>
-    <h1><WavyText text="FUCKING AWESOME WEBSITE (NE.KO)!!!!!" /></h1>
-  </main>
-
   <body>
-    <img src="https://blob.gifcities.org/gifcities/ZT2JBJTQ2HBNDLF2H5TX5KUHW7DTRRLW.gif" alt="cat"/>
-    <p>
-      ma name is vanni<br>
-      also known as uhvanni<br>
-      male<br>
-      mainly a programmer<br>
-      october 13th ma birfday<br><br>
-      email me here: <a href="mailto:contact@ne-ko.io">contact@ne-ko.io</a><br>
-      you will NOT be able to reach me on discord most likely
-    </p>
-    <h1><WavyText text="things I've worked on or are currently working on" /></h1>
-    <img src="https://blob.gifcities.org/gifcities/3RCSKL2ZY3EXK5ZUOFSVHWMZOI6LIQ3C.gif" alt="cat"/>
-    <p>
-      * = not working on it anymore<br><br>
-      fisch: <a href="https://www.roblox.com/games/16732694052/" target="_blank" rel="noopener noreferrer">https://www.roblox.com/games/16732694052/</a><br>
-      a few minutes with hubert: <a href="https://www.roblox.com/games/119606218608033/" target="_blank" rel="noopener noreferrer">https://www.roblox.com/games/119606218608033/</a> *<br>
-      staying together: <a href="https://www.roblox.com/games/12146876781/" target="_blank" rel="noopener noreferrer">https://www.roblox.com/games/12146876781/</a> *<br>
-      and another project without a name yet...<br>
-    </p>
-    <h1><WavyText text="things I like" /></h1>
-    <img src="https://blob.gifcities.org/gifcities/HKJZAGKZA4IMQU4GOKT753OHYKMSDBQB.gif" alt="cat"/>
-    <p>
-      - I like to program in luau (roblox programming language)<br>
-      - I like to design UI<br>
-      - I like chicken<br>
-      - I like cats
-    </p>
-    <h1><WiggleText text="things I DON'T like" /></h1>
-    <img src="https://blob.gifcities.org/gifcities/MSYES6O4SIVIAAWKZ4FBPDAYLC5WBOKE.gif" alt="cat"/>
-    <p>
-      - I DON'T like people just saying "<a href="https://nohello.net/en/" target="_blank" rel="noopener noreferrer">hello</a>" in my dms with no follow-up<br>
-      - I DON'T like waking up so early for meetings<br>
-      - I DON'T like tomatoes<br>
-      - I DON'T like loud dogs
-    </p>
-    <!-- <p id="doorTooltip" class="doorTooltip">enter</p>
-    <button id="door" class="door">
-      <img src="https://blob.gifcities.org/gifcities/JTQFFKM5R7D6XHACPRXKQQU2WAKII745.gif" alt="door"/>
-    </button> -->
+    <DialUp />
+    <div class="page">
+      <header>
+        <div class="topbar">
+          <span class="logo">ne.ko</span>
+          <span>vanni</span>
+        </div>
+        <nav aria-label="Profile sections">
+          <a href="#contact">Contact</a>
+          <a href="#roblox">Roblox</a>
+          <a href="#song">Song</a>
+          <a href="#details">Details</a>
+          <a href="#projects">Projects</a>
+          <a href="#blurbs">Blurbs</a>
+        </nav>
+        <h1 id="banner">
+          <WavyText text="FUCKING AWESOME WEBSITE (NE.KO)!!!!!" />
+          <span class="street"><span class="walker"><span class="cat"></span></span></span>
+        </h1>
+      </header>
+
+      <main>
+        <div class="column">
+          <section>
+            <h2 class="name">vanni</h2>
+            <div class="intro">
+              <img src={gif('ZT2JBJTQ2HBNDLF2H5TX5KUHW7DTRRLW')} alt="big-eyed black cat on pink hearts" width="120" height="96" />
+              <p>
+                "erm.. meow or somethin"<br><br>
+                male<br>
+                mainly a programmer
+              </p>
+            </div>
+            <p>Last updated: {lastUpdated}</p>
+          </section>
+
+          <section id="contact" class="box">
+            <h2>contact me</h2>
+            <dl>
+              <dt>Email</dt>
+              <dd><a href="mailto:contact@ne-ko.io">contact@ne-ko.io</a></dd>
+              <dt>Discord</dt>
+              <dd>@uhvanni</dd>
+              <CatClock />
+            </dl>
+            <FakeButtons />
+          </section>
+
+          <section id="roblox" class="box">
+            <h2>my roblox</h2>
+            <div class="roblox">
+              <Image src={roblox.avatar} alt="my current roblox avatar" width={280} height={280} />
+              <div>
+                <Image src={roblox.icon} alt="" width={150} height={150} />
+                <strong>{roblox.displayName}</strong><br>
+                <a href={roblox.url} target="_blank" rel="noopener noreferrer">@{roblox.username}</a>
+              </div>
+            </div>
+            <dl>
+              {roblox.group && (
+                <dt>Group</dt>
+                <dd>{roblox.group.role} at {roblox.group.name}</dd>
+              )}
+              <dt>Friends</dt>
+              <dd>{roblox.friends}</dd>
+              <dt>Followers</dt>
+              <dd>{roblox.followers}</dd>
+              <dt>Joined</dt>
+              <dd>{roblox.joined}</dd>
+            </dl>
+          </section>
+
+          <section id="song" class="box">
+            <h2>my favorite song</h2>
+            <div class="song">
+              <img src="https://f4.bcbits.com/img/a2137255050_2.jpg" alt="Ghostholding album cover" width="140" height="140" />
+              <p>
+                <strong>Something has to change</strong><br>
+                by venturing<br><br>
+                <a href="https://janeremover.bandcamp.com/track/something-has-to-change" target="_blank" rel="noopener noreferrer">get it on bandcamp</a>
+              </p>
+            </div>
+            <!-- lazy inside a closed details, so bandcamp can't set cookies until it's opened -->
+            <details>
+              <summary>play it here</summary>
+              <iframe
+                src="https://bandcamp.com/EmbeddedPlayer/track=456185058/size=small/bgcol=ffffff/linkcol=6420b8/artwork=none/"
+                title="Play Something has to change by venturing"
+                height="42"
+                loading="lazy"
+              ></iframe>
+            </details>
+          </section>
+
+          <section id="details" class="box">
+            <h2>my details</h2>
+            <dl>
+              <dt>Name</dt>
+              <dd>vanni</dd>
+              <dt>Also known as</dt>
+              <dd>uhvanni</dd>
+              <dt>Birfday</dt>
+              <dd>october 13th</dd>
+              <dt>Zodiac sign</dt>
+              <dd>libra</dd>
+              <dt>Programs in</dt>
+              <dd>luau</dd>
+            </dl>
+          </section>
+
+          <section id="about" class="box">
+            <h2>about me</h2>
+            <div class="story">
+              <p>Ever since I was a little kid, I've been fascinated by video games. I grew up on Nintendo (specifically Mario) and Minecraft. Then I found Roblox, which opened the door to creating games of my own.</p>
+              <p>I was instantly more into Roblox Studio than the games themselves, dragging and dropping whatever looked interesting from the Toolbox. All I had was a terribly slow HP desktop that my whole family shared, but that didn't stop me from creating whatever I could make to my best ability.</p>
+              <p>When that computer got too outdated, I moved to <a href="https://scratch.mit.edu/" target="_blank" rel="noopener noreferrer">Scratch</a> for a while, which helped immensely with learning the basics of programming. I made hundreds of projects on <a href="https://turbowarp.org/" target="_blank" rel="noopener noreferrer">TurboWarp</a>, a fork of Scratch, and even built a fanbase on Scratch itself.</p>
+              <p>Eventually I could go back to Roblox Studio and start creating actual games. For some reason, making a horror game was always my #1 dream. Then I got into UI design and started doing commissions. I'd design AND import my UIs, which means remaking them in Roblox's UI engine after designing them in Figma. Sometimes I'd even program and animate them. Meanwhile, I was still learning <a href="https://luau.org/" target="_blank" rel="noopener noreferrer">Luau</a> and asking for advice on programming forums and Discord servers.</p>
+              <p>Now I develop games on Roblox professionally, and after all these years, I still love doing it.</p>
+            </div>
+          </section>
+
+          <section class="box url">
+            <strong>ne.ko URL:</strong><br>
+            https://ne-ko.io
+          </section>
+        </div>
+
+        <div class="column">
+          <p class="network">vanni is in your extended network</p>
+
+          <section id="projects" class="wide">
+            <h2>things I've worked on or are currently working on</h2>
+            <div class="count">
+              <p>I have <strong>{projects.length}</strong> projects.</p>
+              <img src={gif('3RCSKL2ZY3EXK5ZUOFSVHWMZOI6LIQ3C')} alt="scribbly black cat walking" width="100" height="100" />
+            </div>
+            <ul class="projects">
+              {projects.map(({ name, about, url, universeId, role, date, stopped }) => (
+                <li>
+                  <a href={url} target="_blank" rel="noopener noreferrer">
+                    <span class="project-name">{name}</span>
+                    {universeId
+                      ? <Image src={icons.get(universeId)!} alt="" width={150} height={150} />
+                      : <span class="no-photo" aria-hidden="true">?</span>}
+                  </a>
+                  {about}
+                  {role && <em>{role}</em>}
+                  {stopped && <em>not working on it anymore</em>}
+                  {date && <strong>{stopped ? 'made' : role ? 'working on it since' : 'ongoing since'} {date}</strong>}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section id="blurbs" class="wide">
+            <h2>my blurbs</h2>
+
+            <h3><WavyText text="things I like" /></h3>
+            <div class="blurb">
+              <img src={gif('2OSYV6WFKZF5BUGY2ITVWBFP4FLUHHP5')} alt="black cat pouncing" width="64" height="64" />
+              <ul>
+                <li>I like to program in luau (roblox programming language)</li>
+                <li>I like to design UI</li>
+                <li>I like chicken</li>
+                <li>I like cats</li>
+              </ul>
+            </div>
+
+            <h3><WavyText text="things I DON'T like" wiggle /></h3>
+            <div class="blurb nope">
+              <img src={gif('MSYES6O4SIVIAAWKZ4FBPDAYLC5WBOKE')} alt="black cat crying" width="125" height="50" />
+              <ul>
+                <li>I DON'T like people just saying "<a href="https://nohello.net/en/" target="_blank" rel="noopener noreferrer">hello</a>" in my dms with no follow-up</li>
+                <li>I DON'T like waking up so early for meetings</li>
+                <li>I DON'T like tomatoes</li>
+                <li>I DON'T like loud dogs</li>
+              </ul>
+            </div>
+          </section>
+
+          <section id="simon" class="wide">
+            <h2>my cat simon</h2>
+            <p class="story">me and my mom picked him up from a friend's litter that was found in a ditch in Medford, Oregon, and we immediately fell in love with him. ever since, he has been very loved and cared for.</p>
+            <dl>
+              <dt>Birfday</dt>
+              <dd>6/15/2015</dd>
+              <dt>Came home</dt>
+              <dd>9/28/2015</dd>
+              <dt>Loves</dt>
+              <dd>making biscuits and drooling on me</dd>
+            </dl>
+            <SimonPhotos />
+          </section>
+
+          <img class="skin" src="/minecraft.png" alt="my minecraft skin waving" width="152" height="280" loading="lazy" />
+        </div>
+
+        <img class="ending" src={gif('MYRPZU2WQFUOTMKXXOIMWGPZL6GUG3JC')} alt="black cat using a computer with paw prints on the screen" width="106" height="107" />
+      </main>
+
+      <footer>
+        <p>gifs and bg image are from <a href="https://gifcities.org/" target="_blank" rel="noopener noreferrer">GifCities</a> by the Internet Archive, made by lots of different people on GeoCities. I edited or recolored some of them. if you made one, <a href="mailto:contact@ne-ko.io">email me</a> and I'll credit you or take it down.</p>
+        <p>song and album cover are from Ghostholding by venturing.</p>
+        <p>no ads or tracking are on this site. the gifs load from the Internet Archive, the album cover loads from bandcamp, and the song player uses bandcamp's cookies if you open it.</p>
+        <p>this is a personal page. it's not official, and not approved by or associated with Roblox, Mojang, Microsoft or Myspace.</p>
+        <p>&copy; {lastCommit.slice(0, 4)} vanni. the writing, design and photos of Simon are mine, everything else belongs to whoever made it.</p>
+        <p>♡</p>
+      </footer>
+    </div>
+
+    <script>
+      import '../lib/scroll-cat';
+      import '../lib/stretch';
+
+      const banner = document.getElementById('banner')!;
+      const cat = banner.querySelector<HTMLElement>('.cat')!;
+
+      new ResizeObserver(() => {
+        const distance = banner.clientWidth + cat.offsetWidth;
+        const steps = Math.round(distance / 12);
+        banner.style.setProperty('--steps', `${steps}`);
+        for (const letter of banner.querySelectorAll<HTMLElement>('.char')) {
+          letter.style.animationDelay = `${(letter.offsetLeft / distance) * steps * 0.1}s`;
+        }
+      }).observe(banner);
+    </script>
   </body>
 </html>

@@ -1,0 +1,57 @@
+---
+// src/components/FakeButtons.astro
+// the eight buttons from an old myspace "contacting" box, they only meow
+const buttons = [
+  { label: 'Send Message', icon: 'M0 3h16v1L8 9 0 4zM0 6l8 5 8-5v8H0z' },
+  { label: 'Forward to Friend', icon: 'M1 6h7V2l7 6-7 6v-4H1z' },
+  { label: 'Add to Friends', icon: 'M6 1a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM0 15c0-9 12-9 12 0zM12 2h2v2h2v2h-2v2h-2V6h-2V4h2z' },
+  { label: 'Add to Favorites', icon: 'M8 0l2.4 5.4 5.6.6-4.2 3.8 1.2 5.7L8 12.6 3 15.5l1.2-5.7L0 6l5.6-.6z' },
+  { label: 'Instant Message', icon: 'M1 2h14v9H8l-4 4v-4H1z' },
+  { label: 'Block User', icon: 'M8 1a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM4 6.5h8v3H4z' },
+  { label: 'Add to Group', icon: 'M5 2a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM0 15c0-8 10-8 10 0zM11.5 3a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5zM11 15c0-3-.5-4.5-1.5-5.5C13 8 16 10 16 15z' },
+  { label: 'Rank User', icon: 'M1 10h4v5H1zM6 2h4v13H6zM11 7h4v8h-4z' },
+];
+---
+<div class="buttons">
+  {buttons.map(({ label, icon }) => (
+    <button type="button">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d={icon} fill-rule="evenodd" /></svg>
+      <span>{label}</span>
+    </button>
+  ))}
+</div>
+
+<script>
+  for (const button of document.querySelectorAll('.buttons button')) {
+    const span = button.querySelector('span')!;
+    const label = span.textContent;
+    button.addEventListener('click', () => {
+      span.textContent = 'meow!';
+      setTimeout(() => { span.textContent = label; }, 1000);
+    });
+  }
+</script>
+
+<style>
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+    padding: 0 3px 3px;
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.4rem 0.25rem;
+    border: 0;
+    background: #f6f0ff;
+    color: #4d1594;
+    font: bold 11px Verdana, sans-serif;
+    letter-spacing: -0.2px;
+    text-align: left;
+  }
+  button:hover { background: var(--light); }
+  button:active { background: var(--mid); color: #fff; }
+  svg { flex: none; fill: currentColor; }
+</style>
